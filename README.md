@@ -25,7 +25,10 @@ test-first against the RFC 6265 / RFC 7231 examples. Dual-compiler:
 - **`SignedCookie`** — cookie values signed with HMAC-SHA256 via
   [sml-crypto](https://github.com/sjqtentacles/sml-crypto); reads verify the
   signature in constant time and reject tampered or wrong-key tokens, and
-  tokens signed for a cookie of another name.
+  tokens signed for a cookie of another name. Use a key that signs nothing
+  else: a `Token.sign` token over a user-chosen value could otherwise be turned
+  into a signed cookie. Versions that did not bind the name signed that way, so
+  change the key when upgrading from one (their cookies stop verifying anyway).
 
 ## API
 

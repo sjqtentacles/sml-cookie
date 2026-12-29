@@ -6,6 +6,9 @@
    back verifies the MAC and returns the original value only if the token is
    exactly the one issued for that cookie name.
 
+   Use a key that signs nothing else. In particular `Token.sign` with the same
+   key over a user-chosen value yields a MAC that is valid for a cookie.
+
    Built on sml-crypto (HMAC-SHA256) and sml-codec (Base64). *)
 
 signature SIGNED_COOKIE =
