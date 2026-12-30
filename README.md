@@ -14,7 +14,9 @@ test-first against the RFC 6265 / RFC 7231 examples. Dual-compiler:
 - **`Cookie.set_cookie`** — a record with the standard `Set-Cookie` attributes:
   `Path`, `Domain`, `Max-Age`, `Expires`, `Secure`, `HttpOnly`, `SameSite`.
 - **`Cookie.build` / `Cookie.parseSetCookie`** — serialize / parse a
-  `Set-Cookie` value, round-tripping all attributes. `Max-Age` is bounded to
+  `Set-Cookie` value, round-tripping all attributes. `build` raises
+  `Cookie.Invalid` for an empty name, a name with `=`, or any field with `;` or
+  a control character, so a value cannot inject attributes or headers. `Max-Age` is bounded to
   the signed 32-bit range, so an oversized value yields `maxAge = NONE`
   identically on MLton and Poly/ML rather than overflowing the default `int`.
 - **`Cookie.httpDate`** — format an IMF-fixdate (`"Sun, 06 Nov 1994 08:49:37 GMT"`,
@@ -22,7 +24,11 @@ test-first against the RFC 6265 / RFC 7231 examples. Dual-compiler:
   `date` plus a time of day.
 - **`SignedCookie`** — cookie values signed with HMAC-SHA256 via
   [sml-crypto](https://github.com/sjqtentacles/sml-crypto); reads verify the
-  signature in constant time and reject tampered or wrong-key tokens.
+  signature in constant time and reject tampered or wrong-key tokens, and
+  tokens signed for a cookie of another name. Use a key that signs nothing
+  else: a `Token.sign` token over a user-chosen value could otherwise be turned
+  into a signed cookie. Versions that did not bind the name signed that way, so
+  change the key when upgrading from one (their cookies stop verifying anyway).
 
 ## API
 
@@ -37,7 +43,7 @@ type set_cookie =
 
 val Cookie.cookie         : string -> string -> set_cookie
 val Cookie.parseCookie    : string -> (string * string) list
-val Cookie.build          : set_cookie -> string
+val Cookie.build          : set_cookie -> string    (* raises Cookie.Invalid *)
 val Cookie.parseSetCookie : string -> set_cookie option
 val Cookie.httpDate       : DateTime.date -> int * int * int -> string
 
@@ -84,7 +90,7 @@ Expires formatted as an IMF-fixdate:
   Sun, 06 Nov 1994 08:49:37 GMT
 
 Signed cookie round-trip:
-  Set-Cookie: auth=dXNlci00Mg.jVma5oL9Qhc4WcDmpt6NjyYD99g8CHCHB4Jrjstc-Q0
+  Set-Cookie: auth=dXNlci00Mg.FM92oUktEY5joLc0BXH-SHfQ9m2yTlkhbQ7LjfkMTYM
   verified value = user-42
 
 Tamper detection:
@@ -99,7 +105,7 @@ make test-poly   # Poly/ML
 make all-tests   # both
 ```
 
-**27 deterministic checks**, identical under MLton and Poly/ML.
+**78 deterministic checks**, identical under MLton and Poly/ML.
 
 ## Installation
 
@@ -122,7 +128,7 @@ lib/github.com/sjqtentacles/sml-cookie/
   cookie.sig  cookie.sml     RFC 6265 parse/build + IMF-fixdate
   signed.sig  signed.sml     HMAC-signed cookies (via sml-crypto)
   sources.mlb sml-cookie.mlb
-test/                        Harness suite (27 checks)
+test/                        Harness suite (78 checks)
 ```
 
 ## License
