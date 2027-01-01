@@ -1,6 +1,7 @@
 fun runAllSuites () =
   ( Harness.reset ()
   ; CookieTests.run ()
+  ; CookieFeatureTests.run ()
   ; Harness.run () )
 
 fun main () =
